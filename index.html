@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>소방설비 자동산출</title>
+<title>소방설비 자동산출 - 소방설비기사(기계) 계산기</title>
+<meta name="description" content="옥내·옥외소화전, 스프링클러, 포, 가스계, 분말, 제연 등 소방설비 수원·펌프·약제량을 현행 화재안전기준으로 계산하고 과정까지 보여주는 소방설비기사(기계) 계산기. 배관 도면으로 수리계산도 돼요.">
+<link rel="canonical" href="https://smhoon4775.github.io/firecalc/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://smhoon4775.github.io/firecalc/">
+<meta property="og:title" content="소방설비 자동산출 - 소방설비기사(기계) 계산기">
+<meta property="og:description" content="소방설비 수원·펌프·약제량을 현행 화재안전기준으로 계산하고 과정까지 보여줘요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -533,7 +539,7 @@ details.more { margin-top: 6px; } details.more summary { cursor: pointer; font-s
 .pe-ft[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); font-weight: 700; }
 .pe-ft .pf-ic { width: 18px; height: 18px; }
 .pe-fl { display: flex; flex-wrap: wrap; gap: 4px; }
-.pe-fi { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 12px; padding: 3px 8px 3px 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); cursor: grab; touch-action: none; }
+.pe-fi { touch-action: none; display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 12px; padding: 3px 8px 3px 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); cursor: grab; touch-action: none; }
 .pe-fi:hover { border-color: var(--accent); }
 .pe-fi .pf-ic { width: 18px; height: 18px; }
 .pe-dragic { position: fixed; z-index: 80; pointer-events: none; transform: translate(-50%, -50%); }
@@ -3971,9 +3977,9 @@ function netRun(v, kind, ctx) {
   let err = '';
   if (kind === 'pt' && !M.leaves.length) err = '헤드가 없어요. 도면을 열어 헤드를 달아 주세요.';
   else if (kind === 'in' && !M.leaves.length) err = '옥내소화전이 없어요. 도면을 열어 옥내소화전을 달아 주세요.';
-  else if (!open.length) err = `열린 ${u}가 없어요. 도면에서 ${u}를 골라 열어 주세요.`;
+  else if (!open.length) err = `열린 ${u}${kind === 'in' ? '이' : '가'} 없어요. 도면에서 ${u}${kind === 'in' ? '을' : '를'} 골라 열어 주세요.`;
   else if (n.basis === 'start' && !(n.Pstart > 0)) err = '시작점 압력에 0보다 큰 값을 넣어 주세요.';
-  else if (!(n.Pmin > 0) && !(n.basis === 'start' && n.mode === 'simple')) err = '헤드 기준 방수압에 0보다 큰 값을 넣어 주세요.';
+  else if (!(n.Pmin > 0) && !(n.basis === 'start' && n.mode === 'simple')) err = `${kind === 'in' ? '최말단 최소 방수압' : '헤드 기준 방수압'}에 0보다 큰 값을 넣어 주세요.`;
   else if ((n.mode === 'simple' || n.kMode === 'qp') && !(n.qS > 0)) err = `기준 방수량에 0보다 큰 값을 넣어 주세요.`;
   else if (n.mode !== 'simple' && n.kMode === 'k' && !(n.K > 0)) err = '방출계수 K에 0보다 큰 값을 넣어 주세요.';
   else if (n.mode !== 'simple' && n.kMode === 'd' && !(n.nozD > 0)) err = '노즐 구경에 0보다 큰 값을 넣어 주세요.';
@@ -4252,7 +4258,7 @@ function peSVG(M, R, n, o = {}) {
     labels += `<line class="pe-ghost" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/><text class="pe-gt" x="${b[0] + 8}" y="${b[1] - 8}">${PROLE[G.role]} ${fx(G.L)} m</text>`;
   }
   if (o.mark) labels += `<circle class="pe-mark" cx="${o.mark[0]}" cy="${o.mark[1]}" r="7"/>`;
-  return `<svg class="net-svg nt-iso pe-svg" viewBox="0 0 ${V.VW} ${V.VH}" role="img" aria-label="스프링클러 배관 입체 도면">${grid}${pipes}${heads}${fits}${labels}${nodes}${hits}${hasRb ? peInset(M, sel, V) : ''}</svg>`;
+  return `<svg class="net-svg nt-iso pe-svg" viewBox="0 0 ${V.VW} ${V.VH}" role="img" aria-label="스프링클러 배관 입체 도면">${grid}${pipes}${heads}${fits}${labels}${hits}${nodes}${hasRb ? peInset(M, sel, V) : ''}</svg>`;
 }
 // 회향식 헤드 확대 그림 (오른쪽 위)
 function peInset(M, sel, V) {
@@ -4448,14 +4454,23 @@ document.addEventListener('pointerdown', (e) => {
   const svg = e.target.closest && e.target.closest('#pe-canvas svg');
   if (!svg || !PE.last) return;
   const X = PE.last, pt = peSvgPt(e), g = peG();
-  const nd = e.target.closest('[data-node]'), sg = e.target.closest('[data-seg]'), hd = e.target.closest('[data-head]'), ft = e.target.closest('[data-fit]');
-  const T = PE.tool;
+  const T = PE.tool, snapT = ['riser', 'main', 'branch', 'head', 'rbhead'].includes(T);
+  let nd = e.target.closest('[data-node]');
+  const sg = nd ? null : e.target.closest('[data-seg]'), hd = e.target.closest('[data-head]'), ft = e.target.closest('[data-fit]');
+  if (snapT && !nd) {
+    // 점 바로 옆을 눌러도 그 점에서 시작해요 (배관 끝을 0.1 m 남기고 잘라 버리는 일 막기)
+    const k = svg.getScreenCTM().a || 1, lim = 12 / k;
+    let best = null, bd = lim;
+    X.M.nodes.forEach((q, id) => { if (q.leaf) return; const p = peP(PE.view, q.x, q.y, q.z), d = Math.hypot(p[0] - pt[0], p[1] - pt[1]); if (d <= bd) { bd = d; best = id; } });
+    if (best) nd = { dataset: { node: best } };
+  }
+  const sgUse = nd ? null : sg;
   if (T === 'riser' || T === 'main' || T === 'branch') {
     let from = null, split = null, base;
     if (nd) { from = nd.dataset.node; const q = X.M.nodes.get(from); base = [q.x, q.y, q.z]; }
-    else if (sg && sg.dataset.seg[0] !== 'd') {
-      const s = X.M.segById.get(sg.dataset.seg), tt = peSegT(s.id, pt), A = X.M.nodes.get(s.a), B = X.M.nodes.get(s.b);
-      const L1 = Math.round(s.L * tt * 10) / 10, f = s.L ? L1 / s.L : 0;
+    else if (sgUse && sgUse.dataset.seg[0] !== 'd') {
+      const s = X.M.segById.get(sgUse.dataset.seg), tt = peSegT(s.id, pt), A = X.M.nodes.get(s.a), B = X.M.nodes.get(s.b);
+      const L1 = Math.round(s.L * tt * 10) / 10, f = s.L ? Math.min(1, L1 / s.L) : 0;
       split = { sid: s.id, t: tt }; base = [A.x + (B.x - A.x) * f, A.y + (B.y - A.y) * f, A.z + (B.z - A.z) * f];
     } else { $('#pe-tip').textContent = '시작점이나 배관 위에서 시작해서 끌어 주세요.'; return; }
     PE.drag = { kind: 'pipe', role: T, from, split, base, start: peP(PE.view, ...base), L: 0, dir: null };
@@ -4465,10 +4480,10 @@ document.addEventListener('pointerdown', (e) => {
   if (T === 'head' || T === 'rbhead') {
     let at = null;
     if (nd) at = nd.dataset.node;
-    else if (sg && sg.dataset.seg[0] !== 'd') { pePush(); at = peSplit(sg.dataset.seg, peSegT(sg.dataset.seg, pt)); }
+    else if (sgUse && sgUse.dataset.seg[0] !== 'd') { pePush(); at = peSplit(sgUse.dataset.seg, peSegT(sgUse.dataset.seg, pt)); }
     else { $('#pe-tip').textContent = '배관 위나 점을 눌러 주세요.'; return; }
     if (at === g.root) { $('#pe-tip').textContent = '시작점에는 헤드를 달 수 없어요.'; return; }
-    if (!sg) pePush();
+    if (!sgUse) pePush();
     const id = peAddHead(at, T === 'rbhead');
     if (id) { peDirty(); PE.sel = { t: 'head', id }; }
     peDraw(true); return;
@@ -4536,6 +4551,10 @@ document.addEventListener('pointerup', (e) => {
     peDirty(); PE.sel = { t: 'seg', id };
     peDraw(true);
   }
+});
+document.addEventListener('pointercancel', () => {
+  if (PE.pdrag || PE.drag) { PE.pdrag = null; PE.drag = null; const ic = $('#pe-dragic'); if (ic) ic.remove(); if ($('#pe') && !$('#pe').hidden) peDraw(false); }
+  if (IE.pdrag) { IE.pdrag = null; const ic = $('#pe-dragic'); if (ic) ic.remove(); }
 });
 document.addEventListener('click', (e) => {
   if (!e.target.closest('#pe')) return;
